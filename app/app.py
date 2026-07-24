@@ -6,8 +6,11 @@ from langchain_core.runnables import RunnableSerializable
 
 from pdf_loader import load_pdf
 from rag import create_rag_chain
-from vector_store import create_vector_store, get_retriever
-
+from utils import calculate_pdf_hash
+from vector_store import(
+    create_vector_store,
+    get_retriever,
+)
 
 # ---------------------------------------------------------------------
 # Helper Functions
@@ -32,7 +35,8 @@ def save_uploaded_file(uploaded_file) -> str:
 
 def build_rag_chain(
     pdf_path: str,
-) -> RunnableSerializable:
+    pdf_hash: str,
+) -> tuple[RunnableSerializable, bool]:
     """
     PDF를 이용하여 RAG Chain을 생성한다.
 
@@ -45,13 +49,16 @@ def build_rag_chain(
 
     chunks = load_pdf(pdf_path)
 
-    vector_store = create_vector_store(chunks)
+    vector_store, loaded_from_cache = create_vector_store(
+        chunks,
+        pdf_hash,
+    )
 
     retriever = get_retriever(vector_store)
 
     chain = create_rag_chain(retriever)
 
-    return chain
+    return chain, loaded_from_cache
 
 # ---------------------------------------------------------------------
 # Main
@@ -96,10 +103,21 @@ def main():
 
             try:
                 pdf_path = save_uploaded_file(uploaded_file)
-                chain = build_rag_chain(pdf_path)
+
+                pdf_hash = calculate_pdf_hash(pdf_path)
+
+                chain, loaded_from_cache = build_rag_chain(
+                    pdf_path,
+                    pdf_hash,                                        
+                )
 
                 st.session_state.chain = chain
-                st.session_state.pdf_name = uploaded_file.name
+                st.session_state.pdf_name = pdf_hash
+
+                if loaded_from_cache:
+                    st.info("📂 이전에 업로드한 파일입니다. 저장된 분석 데이터를 불러왔습니다.")
+                else:
+                    st.success("📄 새로운 파일을 분석하고 저장했습니다.")
 
             except Exception as e:
                 st.error(f"PDF 분석 중 오류가 발생했습니다.\n\n{e}")
@@ -108,8 +126,6 @@ def main():
             finally:
                 if pdf_path and os.path.exists(pdf_path):
                     os.remove(pdf_path)
-
-        st.success("PDF 업로드 및 분석이 완료되었습니다.")
 
     if "chain" in st.session_state:
 

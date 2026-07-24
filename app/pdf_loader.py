@@ -2,10 +2,7 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
-IMAGE_PDF_ERROR = (
-    "텍스트를 추출하지 못했습니다.\n"
-    "현재는 이미지 기반 PDF(스캔본)는 지원하지 않습니다."
-)
+from config import IMAGE_PDF_ERROR
 
 def load_pdf(file_path: str) -> list[Document]:
     """
