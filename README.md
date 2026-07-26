@@ -45,14 +45,42 @@ RAG(Retrieval-Augmented Generation) 기반 AI 학습 도우미입니다.
 - GPT가 문맥 기반 답변 생성
 
 
-# 새로운 PDF 업로드
+# 🚀 성능 최적화
+
+동일한 PDF를 반복해서 업로드하는 경우 불필요한 연산을 줄이기 위해 **2단계 캐시 전략(Two-Level Cache Strategy)**을 적용했습니다.
 
 <p align="center">
-<img src="images/pdf/04_new_pdf_embedding.png" width="70%">
+  <img src="images/pdf/03_same_pdf_cache.png" width="48%">
+  <img src="images/pdf/04_new_pdf_embedding.png" width="48%">
 </p>
 
-다른 PDF가 업로드되면 기존 VectorDB를 재사용하지 않고
-새로운 Embedding을 생성합니다.
+<p align="center">
+<b>동일 PDF → 캐시 재사용</b>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<b>새로운 PDF → 새로운 Embedding 생성</b>
+</p>
+
+## 1️⃣ Hash 기반 Chroma Vector DB 캐시
+
+PDF의 **SHA-256 Hash**를 기준으로 문서를 식별하여, 동일한 PDF가 다시 업로드되면 기존에 생성된 **Chroma Vector DB**를 재사용하도록 구현했습니다.
+
+**효과**
+- Embedding 재생성 방지
+- 문서 분석 시간 단축
+- OpenAI Embedding API 호출 비용 절감
+
+---
+
+## 2️⃣ Hash 기반 RAG Chain 메모리 캐시
+
+생성된 **RAG Chain**을 `st.session_state`에 **PDF Hash**를 Key로 저장하여, 동일한 PDF가 다시 업로드되면 기존 RAG Chain을 재사용하도록 구현했습니다.
+
+**효과**
+- Retriever 재생성 방지
+- RAG Chain 생성 과정 생략
+- 응답 준비 시간 단축
+
+> 동일한 PDF는 캐시를 재사용하고, 새로운 PDF는 독립적으로 분석하여 성능과 정확성을 모두 고려하도록 설계했습니다.
 
 
 # 이미지 기반 PDF 예외 처리
