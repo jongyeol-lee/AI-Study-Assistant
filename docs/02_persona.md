@@ -1,4 +1,4 @@
-# AI Study Assistant Persona
+# 02_Persona
 
 ## 1. 기본 Persona
 

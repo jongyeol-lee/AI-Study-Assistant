@@ -1,4 +1,4 @@
-# 04. LangChain
+# 04_LangChain
 
 ## 1. LangChain이란?
 
