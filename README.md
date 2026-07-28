@@ -106,3 +106,24 @@ Expected Embeddings to be non-empty...
 텍스트를 추출하지 못했습니다.
 현재는 이미지 기반 PDF를 지원하지 않습니다.
 
+# 💬 최종 응답
+
+<p align="center">
+  <img src="images/pdf/02_rag_answer_2.png" width="85%">
+</p>
+
+사용자가 질문을 입력하면 Retriever가 PDF 문서에서 가장 관련성이 높은 내용을 검색하고,
+검색된 Context를 기반으로 GPT가 최종 답변을 생성합니다.
+
+AI Study Assistant는 단순한 질의응답이 아닌 **RAG(Retrieval-Augmented Generation)** 기반으로 문서의 내용을 참고하여 답변을 생성하므로, 문서와 관련된 정확하고 신뢰성 있는 정보를 제공합니다.
+
+### 응답 특징
+
+- 📄 PDF 문서의 내용을 기반으로 답변 생성
+- 🔍 Retriever를 통해 관련성이 높은 Chunk 검색
+- 🤖 GPT가 검색된 Context를 활용하여 최종 응답 생성
+- 📝 핵심 요약과 상세 설명을 구분하여 가독성 향상
+- 💻 코드 예시 및 목록을 활용한 구조적인 답변 제공
+- ✅ 문서 기반 답변을 통해 Hallucination을 최소화
+
+> PDF 검색(Retrieval)과 LLM 생성(Generation)을 결합하여 사용자의 질문에 대해 문서에 근거한 최종 응답을 제공합니다.
